@@ -1,0 +1,68 @@
+name: SDK Compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_version:
+        description: 'SDK version to test against'
+        required: true
+        default: 'latest'
+  repository_dispatch:
+    types: [sdk-release]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test-compatibility:
+    name: Test SDK ${{ github.event.inputs.sdk_version || github.event.client_payload.version || 'latest' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Determine SDK version
+        id: version
+        run: |
+          VERSION="${{ github.event.inputs.sdk_version || github.event.client_payload.version || 'latest' }}"
+          echo "SDK_VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "Testing against SDK version: $VERSION"
+
+      - name: Update SDK version in Directory.Build.props
+        if: steps.version.outputs.SDK_VERSION != 'latest'
+        run: |
+          sed -i 's/<TrixSdkVersion>.*<\/TrixSdkVersion>/<TrixSdkVersion>${{ steps.version.outputs.SDK_VERSION }}<\/TrixSdkVersion>/' Directory.Build.props
+          cat Directory.Build.props
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build all examples
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Create compatibility report
+        if: always()
+        run: |
+          echo "# SDK Compatibility Report" > compatibility-report.md
+          echo "" >> compatibility-report.md
+          echo "**SDK Version:** ${{ steps.version.outputs.SDK_VERSION }}" >> compatibility-report.md
+          echo "**Date:** $(date -u)" >> compatibility-report.md
+          echo "**Status:** ${{ job.status }}" >> compatibility-report.md
+
+      - name: Upload compatibility report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-report
+          path: compatibility-report.md
+

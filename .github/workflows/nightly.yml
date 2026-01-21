@@ -1,0 +1,75 @@
+name: Nightly Smoke Tests
+
+on:
+  schedule:
+    # Run every day at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  smoke-tests:
+    name: Nightly Smoke Tests
+    runs-on: ubuntu-latest
+    
+    # Only run on the main repository, not forks
+    if: github.repository == 'trix/trix-sdk-csharp-examples'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run smoke tests
+        env:
+          TRIX_API_KEY: ${{ secrets.TRIX_API_KEY }}
+          TRIX_BASE_URL: ${{ secrets.TRIX_BASE_URL }}
+        run: |
+          dotnet test --configuration Release --no-build \
+            --filter "Category=Smoke" \
+            --verbosity normal \
+            --logger "trx;LogFileName=smoke-test-results.trx"
+
+      - name: Upload smoke test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test-results
+          path: '**/TestResults/*.trx'
+
+      - name: Notify on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '❌ Nightly Smoke Tests Failed';
+            const body = `
+            The nightly smoke tests have failed.
+            
+            **Workflow Run:** ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}
+            **Date:** ${new Date().toISOString()}
+            
+            Please investigate the failure.
+            `;
+            
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['bug', 'ci']
+            });
+
