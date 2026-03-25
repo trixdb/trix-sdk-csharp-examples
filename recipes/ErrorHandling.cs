@@ -4,6 +4,7 @@
 // Production-ready error handling patterns for the Trix SDK.
 // ============================================================================
 
+using System.Runtime.ExceptionServices;
 using Trix;
 using Trix.Exceptions;
 using Trix.Models;
@@ -114,7 +115,12 @@ public static class ErrorHandlingRecipes
             }
         }
 
-        throw lastException ?? new InvalidOperationException("Retry failed");
+        if (lastException is not null)
+        {
+            ExceptionDispatchInfo.Capture(lastException).Throw();
+        }
+
+        throw new InvalidOperationException("Retry failed with no recorded exception");
     }
 
     /// <summary>
