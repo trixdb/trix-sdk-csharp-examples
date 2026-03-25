@@ -25,7 +25,8 @@ var webhook = await client.Webhooks.CreateAsync(new CreateWebhookRequest
 {
     Url = "https://example.com/webhooks/trix",
     Events = [WebhookEvents.MemoryCreated, WebhookEvents.MemoryUpdated, WebhookEvents.MemoryDeleted],
-    Secret = "my-webhook-secret-123",
+    // Never hardcode webhook secrets in real applications — use environment variables
+    Secret = Environment.GetEnvironmentVariable("WEBHOOK_SECRET") ?? "demo-secret-replace-in-production",
     Metadata = new Dictionary<string, object>
     {
         ["description"] = "Notify on all memory changes",
