@@ -146,9 +146,14 @@ public static class ErrorHandlingRecipes
             var results = await client.Search.SearchAsync(query, new SearchRequest { Limit = 10 });
             return results.ToList();
         }
-        catch (TrixException)
+        catch (TrixRateLimitException)
         {
-            // Return cached/fallback results on API failure
+            // Transient: rate limited - return fallback results
+            return fallbackResults ?? [];
+        }
+        catch (TrixException ex) when (IsTransient(ex))
+        {
+            // Transient: server error or timeout - return fallback results
             return fallbackResults ?? [];
         }
     }
