@@ -64,7 +64,7 @@ var memory = await client.Memories.CreateAsync(new CreateMemoryRequest
 });
 
 Console.WriteLine($"✅ Memory created: {memory.Id}");
-Console.WriteLine($"   Content: {memory.Content[..Math.Min(50, memory.Content.Length)]}...");
+Console.WriteLine($"   Content: {Truncate(memory.Content, 50)}...");
 Console.WriteLine($"   Created: {memory.CreatedAt:u}\n");
 
 // ============================================================================
@@ -93,7 +93,7 @@ var searchResults = await client.Search.SearchAsync(
 Console.WriteLine($"✅ Found {searchResults.Count} matching memories:");
 foreach (var result in searchResults)
 {
-    Console.WriteLine($"   - {result.Id}: {result.Content[..Math.Min(40, result.Content.Length)]}...");
+    Console.WriteLine($"   - {result.Id}: {Truncate(result.Content, 40)}...");
 }
 Console.WriteLine();
 
@@ -139,3 +139,8 @@ Console.WriteLine("   ✓ Search for memories semantically");
 Console.WriteLine("   ✓ Update and delete memories\n");
 Console.WriteLine("📚 Next: Try the MemoriesBasics example for more operations!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

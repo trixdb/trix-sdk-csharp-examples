@@ -94,7 +94,7 @@ foreach (var (role, content) in conversation)
         Content = content,
         Metadata = new Dictionary<string, object> { ["role"] = role }
     });
-    Console.WriteLine($"  [{role}]: {content[..Math.Min(60, content.Length)]}...");
+    Console.WriteLine($"  [{role}]: {Truncate(content, 60)}...");
 }
 
 // ============================================================================
@@ -199,10 +199,15 @@ var storedMemories = await client.Search.SearchAsync(
 Console.WriteLine($"  Found {storedMemories.Count} memories for user:");
 foreach (var mem in storedMemories)
 {
-    Console.WriteLine($"    • {mem.Content[..Math.Min(50, mem.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(mem.Content, 50)}...");
 }
 
 Console.WriteLine("\n🎉 AI Agent Memory demo complete!");
 Console.WriteLine("   Key patterns: Core memory, session management,");
 Console.WriteLine("   context retrieval, and memory consolidation");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

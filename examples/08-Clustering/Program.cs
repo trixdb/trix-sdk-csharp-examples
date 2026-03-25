@@ -47,7 +47,7 @@ foreach (var content in memoryContents)
         Tags = ["cluster-demo"]
     });
     memoryIds.Add(mem.Id);
-    Console.WriteLine($"  ✅ {content[..Math.Min(50, content.Length)]}...");
+    Console.WriteLine($"  ✅ {Truncate(content, 50)}...");
 }
 
 // ============================================================================
@@ -158,3 +158,8 @@ Console.WriteLine("   You've learned: Create, Get, AddMemory, ListAll,");
 Console.WriteLine("   Expand, and IncrementalClustering operations");
 Console.WriteLine("\n📚 Next: Try 09-Webhooks for event notifications!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

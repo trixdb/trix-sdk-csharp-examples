@@ -74,7 +74,7 @@ var count = 0;
 await foreach (var mem in client.Memories.ListAllAsync(new ListMemoriesRequest { Limit = 2 }))
 {
     count++;
-    Console.WriteLine($"  [{count}] {mem.Id}: {mem.Content[..Math.Min(30, mem.Content.Length)]}...");
+    Console.WriteLine($"  [{count}] {mem.Id}: {Truncate(mem.Content, 30)}...");
     if (count >= 5) break; // Limit for demo
 }
 
@@ -138,3 +138,8 @@ Console.WriteLine("   You've learned: Create, List, ListAll,");
 Console.WriteLine("   Get, Update, Delete, Pin, and SetProtectionLevel");
 Console.WriteLine("\n📚 Next: Try 02-SearchAndRetrieval for search operations!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

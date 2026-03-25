@@ -65,7 +65,7 @@ Console.WriteLine($"  Query: 'artificial intelligence and computing'");
 Console.WriteLine($"  Found {semanticResults.Count} results:");
 foreach (var memory in semanticResults)
 {
-    Console.WriteLine($"    • {memory.Content[..Math.Min(50, memory.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(memory.Content, 50)}...");
 }
 
 // ============================================================================
@@ -87,7 +87,7 @@ Console.WriteLine($"  Query: 'neural networks' (threshold: 0.5)");
 Console.WriteLine($"  Found {thresholdResults.Count} results:");
 foreach (var memory in thresholdResults)
 {
-    Console.WriteLine($"    • {memory.Content[..Math.Min(50, memory.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(memory.Content, 50)}...");
 }
 
 // ============================================================================
@@ -109,7 +109,7 @@ Console.WriteLine($"  Query: 'machine learning patterns' (tags: search-demo)");
 Console.WriteLine($"  Found {taggedResults.Count} results:");
 foreach (var memory in taggedResults)
 {
-    Console.WriteLine($"    • {memory.Content[..Math.Min(50, memory.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(memory.Content, 50)}...");
 }
 
 // ============================================================================
@@ -130,7 +130,7 @@ Console.WriteLine($"  Found {similarResults.Results.Count} similar:");
 foreach (var result in similarResults.Results)
 {
     var content = result.Memory.Content;
-    Console.WriteLine($"    • Similarity: {result.Similarity:F3} - {content[..Math.Min(50, content.Length)]}...");
+    Console.WriteLine($"    • Similarity: {result.Similarity:F3} - {Truncate(content, 50)}...");
 }
 
 // ============================================================================
@@ -166,3 +166,8 @@ Console.WriteLine("   You've learned: Semantic search, threshold filtering,");
 Console.WriteLine("   tag filtering, similar memories, and embeddings");
 Console.WriteLine("\n📚 Next: Try 03-Relationships for memory connections!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

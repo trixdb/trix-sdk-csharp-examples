@@ -92,7 +92,7 @@ var searchA = await client.Search.SearchAsync(
 Console.WriteLine($"  Found {searchA.Count} results in Tenant A's space:");
 foreach (var result in searchA)
 {
-    Console.WriteLine($"    • {result.Content[..Math.Min(50, result.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(result.Content, 50)}...");
 }
 
 Console.WriteLine("\n🔍 Searching within Tenant B's space...");
@@ -153,3 +153,8 @@ Console.WriteLine("   You've learned: Create, List, Get, Update, Delete spaces,"
 Console.WriteLine("   and how to isolate data between tenants");
 Console.WriteLine("\n📚 Next: Try 05-AgentSessions for AI agent memory!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

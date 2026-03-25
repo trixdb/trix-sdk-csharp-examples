@@ -61,7 +61,7 @@ foreach (var (role, content) in exchanges)
             ["timestamp"] = DateTime.UtcNow.ToString("o")
         }
     });
-    Console.WriteLine($"  ✅ [{role}]: {content[..Math.Min(40, content.Length)]}...");
+    Console.WriteLine($"  ✅ [{role}]: {Truncate(content, 40)}...");
 }
 
 // ============================================================================
@@ -106,7 +106,7 @@ var updatedCore = await client.Agent.GetCoreMemoryAsync(session.Id);
 Console.WriteLine($"  Updated blocks: {updatedCore.Blocks?.Count ?? 0}");
 foreach (var block in updatedCore.Blocks ?? new List<CoreMemoryBlock>())
 {
-    Console.WriteLine($"    • {block.Type}: {block.Content[..Math.Min(40, block.Content.Length)]}...");
+    Console.WriteLine($"    • {block.Type}: {Truncate(block.Content, 40)}...");
 }
 
 // ============================================================================
@@ -155,3 +155,8 @@ Console.WriteLine("   You've learned: CreateSession, AddSessionMemory, GetContex
 Console.WriteLine("   CoreMemory management, Consolidate, and EndSession");
 Console.WriteLine("\n📚 Next: Try 06-KnowledgeGraph for graph traversal!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

@@ -119,7 +119,7 @@ foreach (var neighbor in related.Neighbors)
 {
     var nodeData = neighbor.Node.Data;
     var content = nodeData?.GetValueOrDefault("content")?.ToString() ?? neighbor.Node.Id;
-    var title = nodeData?.GetValueOrDefault("title")?.ToString() ?? content[..Math.Min(30, content.Length)];
+    var title = nodeData?.GetValueOrDefault("title")?.ToString() ?? Truncate(content, 30);
     Console.WriteLine($"  • {title}");
 }
 
@@ -150,3 +150,8 @@ Console.WriteLine("\n🎉 Personal Knowledge Base demo complete!");
 Console.WriteLine("   Key patterns: Semantic search, relationship graphs,");
 Console.WriteLine("   tag organization, and space isolation");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}

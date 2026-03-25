@@ -86,7 +86,7 @@ foreach (var neighbor in neighbors.Neighbors)
 {
     var neighborData = neighbor.Node.Data;
     var content = neighborData?.GetValueOrDefault("content")?.ToString() ?? neighbor.Node.Id;
-    Console.WriteLine($"    • {neighbor.Node.Id}: {content[..Math.Min(40, content.Length)]}...");
+    Console.WriteLine($"    • {neighbor.Node.Id}: {Truncate(content, 40)}...");
 }
 
 // ============================================================================
@@ -108,7 +108,7 @@ Console.WriteLine($"  Visited {traversal.Nodes.Count} nodes:");
 foreach (var node in traversal.Nodes)
 {
     var content = node.Data?.GetValueOrDefault("content")?.ToString() ?? node.Id;
-    Console.WriteLine($"    [Depth {node.Depth}] {content[..Math.Min(40, content.Length)]}...");
+    Console.WriteLine($"    [Depth {node.Depth}] {Truncate(content, 40)}...");
 }
 
 // ============================================================================
@@ -133,7 +133,7 @@ if (path.Path != null)
         var step = path.Path[i];
         var content = step.Node.Data?.GetValueOrDefault("content")?.ToString() ?? step.Node.Id;
         var arrow = i < path.Path.Count - 1 ? " ->" : "";
-        Console.WriteLine($"    [{i + 1}] {content[..Math.Min(35, content.Length)]}...{arrow}");
+        Console.WriteLine($"    [{i + 1}] {Truncate(content, 35)}...{arrow}");
     }
 }
 
@@ -154,7 +154,7 @@ var expanded = await client.Graph.ExpandAsync(new ExpandGraphRequest
 Console.WriteLine($"  Expanded to {expanded.ExpandedMemories.Count} related nodes:");
 foreach (var memory in expanded.ExpandedMemories)
 {
-    Console.WriteLine($"    • {memory.Content[..Math.Min(45, memory.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(memory.Content, 45)}...");
 }
 
 // ============================================================================
@@ -172,11 +172,11 @@ var graphContext = await client.Graph.GetContextAsync(new GetContextRequest
     MaxNodes = 10
 });
 
-Console.WriteLine($"  Central memory: {graphContext.Central.Content[..Math.Min(50, graphContext.Central.Content.Length)]}...");
+Console.WriteLine($"  Central memory: {Truncate(graphContext.Central.Content, 50)}...");
 Console.WriteLine($"  Related memories: {graphContext.Related.Count}");
 foreach (var memory in graphContext.Related.Take(5))
 {
-    Console.WriteLine($"    • {memory.Content[..Math.Min(45, memory.Content.Length)]}...");
+    Console.WriteLine($"    • {Truncate(memory.Content, 45)}...");
 }
 
 // ============================================================================
@@ -194,3 +194,8 @@ Console.WriteLine("   You've learned: Neighbors, Traverse, ShortestPath,");
 Console.WriteLine("   Expand, and GetContext operations");
 Console.WriteLine("\n📚 Next: Try 07-FactsAndEntities for structured data!");
 
+static string Truncate(string? value, int maxLength)
+{
+    var s = value ?? "";
+    return s[..Math.Min(maxLength, s.Length)];
+}
