@@ -145,7 +145,7 @@ public static class RetryStrategies
                 OnSuccess();
                 return result;
             }
-            catch (Exception)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 OnFailure();
                 throw;
