@@ -4,6 +4,7 @@
 // Production-ready error handling patterns for the Trix SDK.
 // ============================================================================
 
+using System.Net;
 using System.Runtime.ExceptionServices;
 using Trix;
 using Trix.Exceptions;
@@ -25,26 +26,27 @@ public static class ErrorHandlingRecipes
         {
             var memory = await client.Memories.GetAsync("non-existent-id");
         }
-        catch (TrixNotFoundException ex)
+        catch (NotFoundException ex)
         {
             // Handle 404 - resource not found
             Console.WriteLine($"Memory not found: {ex.ResourceId}");
         }
-        catch (TrixAuthenticationException ex)
+        catch (AuthenticationException ex)
         {
             // Handle 401 - invalid or expired API key
             Console.WriteLine($"Authentication failed: {ex.Message}");
         }
-        catch (TrixRateLimitException ex)
+        catch (RateLimitException ex)
         {
             // Handle 429 - rate limited
-            Console.WriteLine($"Rate limited. Retry after: {ex.RetryAfter}");
-            await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(60));
+            Console.WriteLine($"Rate limited. Retry after: {ex.RetryAfterSeconds}s");
+            await Task.Delay(TimeSpan.FromSeconds(ex.RetryAfterSeconds ?? 60));
         }
-        catch (TrixValidationException ex)
+        catch (ValidationException ex)
         {
             // Handle 400 - invalid request
-            Console.WriteLine($"Validation error: {string.Join(", ", ex.Errors)}");
+            var errors = ex.Errors?.SelectMany(e => e.Value.Select(v => $"{e.Key}: {v}")) ?? [];
+            Console.WriteLine($"Validation error: {string.Join(", ", errors)}");
         }
         catch (TrixException ex)
         {
@@ -63,7 +65,7 @@ public static class ErrorHandlingRecipes
             var memory = await client.Memories.GetAsync(memoryId);
             return Result<Memory>.Success(memory);
         }
-        catch (TrixNotFoundException)
+        catch (NotFoundException)
         {
             return Result<Memory>.Failure("Memory not found", ErrorCode.NotFound);
         }
@@ -94,10 +96,12 @@ public static class ErrorHandlingRecipes
             {
                 return await operation();
             }
-            catch (TrixRateLimitException ex)
+            catch (RateLimitException ex)
             {
                 lastException = ex;
-                var waitTime = ex.RetryAfter ?? delay;
+                var waitTime = ex.RetryAfterSeconds.HasValue
+                    ? TimeSpan.FromSeconds(ex.RetryAfterSeconds.Value)
+                    : delay;
                 if (attempt < maxRetries)
                 {
                     await Task.Delay(waitTime);
@@ -128,9 +132,9 @@ public static class ErrorHandlingRecipes
     /// </summary>
     private static bool IsTransient(TrixException ex)
     {
-        return ex.StatusCode is >= 500 and < 600 // Server errors
-            || ex.StatusCode == 429              // Rate limited
-            || ex.StatusCode == 408;             // Timeout
+        return (int?)ex.StatusCode >= 500 && (int?)ex.StatusCode < 600 // Server errors
+            || ex.StatusCode == (HttpStatusCode)429                  // Rate limited
+            || ex.StatusCode == (HttpStatusCode)408;                 // Timeout
     }
 
     /// <summary>
@@ -146,7 +150,7 @@ public static class ErrorHandlingRecipes
             var results = await client.Search.SearchAsync(query, new SearchRequest { Limit = 10 });
             return results.ToList();
         }
-        catch (TrixRateLimitException)
+        catch (RateLimitException)
         {
             // Transient: rate limited - return fallback results
             return fallbackResults ?? [];

@@ -58,7 +58,7 @@ Production-ready code patterns:
 ## Requirements
 
 - .NET 8.0 or later
-- A Trix API key ([Get one here](https://trix.io))
+- A Trix API key ([Get one here](https://trixdb.com))
 
 ## Project Structure
 

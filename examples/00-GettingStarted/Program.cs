@@ -35,9 +35,9 @@ using var client = TrixClient.FromEnvironment();
 // using var client = new TrixClient(new TrixClientOptions
 // {
 //     ApiKey = "your_api_key",
-//     BaseUrl = "https://api.trix.io",  // Custom endpoint
+//     BaseUrl = "https://api.trixdb.com",  // Custom endpoint
 //     Timeout = TimeSpan.FromSeconds(60),
-//     RetryPolicy = new RetryPolicy { MaxRetries = 3 }
+//     MaxRetries = 3
 // });
 
 Console.WriteLine($"✅ Connected to Trix (SDK v{TrixClient.Version})\n");

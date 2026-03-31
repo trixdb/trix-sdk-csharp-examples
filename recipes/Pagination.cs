@@ -16,31 +16,33 @@ namespace TrixRecipes;
 public static class PaginationRecipes
 {
     /// <summary>
-    /// Basic cursor-based pagination with manual control.
+    /// Basic page-based pagination with manual control.
     /// </summary>
     public static async Task ManualPagination(TrixClient client)
     {
-        string? cursor = null;
+        var currentPage = 1;
         var totalProcessed = 0;
 
+        bool hasMore;
         do
         {
             var page = await client.Memories.ListAsync(new ListMemoriesRequest
             {
                 Limit = 100,
-                Cursor = cursor
+                Page = currentPage
             });
 
-            foreach (var memory in page.Items)
+            foreach (var memory in page.Data)
             {
                 // Process each memory
                 totalProcessed++;
             }
 
-            cursor = page.NextCursor;
+            hasMore = page.Pagination?.HasMore ?? false;
+            currentPage = (page.Pagination?.Page ?? currentPage) + 1;
             Console.WriteLine($"Processed page, total: {totalProcessed}");
 
-        } while (cursor != null);
+        } while (hasMore);
     }
 
     /// <summary>

@@ -4,6 +4,7 @@
 // Advanced retry patterns for resilient Trix SDK operations.
 // ============================================================================
 
+using System.Net;
 using Trix;
 using Trix.Exceptions;
 using Trix.Models;
@@ -92,12 +93,12 @@ public static class RetryStrategies
             {
                 return await operation();
             }
-            catch (TrixRateLimitException ex) when (attempt < maxRetries - 1)
+            catch (RateLimitException ex) when (attempt < maxRetries - 1)
             {
                 // Use server-provided retry-after, or default to exponential backoff
-                var delay = ex.RetryAfter ?? TimeSpan.FromSeconds(Math.Pow(2, attempt));
-                Console.WriteLine($"Rate limited. Waiting {delay.TotalSeconds:F1}s before retry...");
-                await Task.Delay(delay);
+                var delaySecs = ex.RetryAfterSeconds ?? (int)Math.Pow(2, attempt);
+                Console.WriteLine($"Rate limited. Waiting {delaySecs}s before retry...");
+                await Task.Delay(TimeSpan.FromSeconds(delaySecs));
             }
             catch (TrixException ex) when (IsRetryable(ex) && attempt < maxRetries - 1)
             {
@@ -185,10 +186,10 @@ public static class RetryStrategies
     /// </summary>
     private static bool IsRetryable(TrixException ex)
     {
-        return ex.StatusCode is >= 500 and < 600  // Server errors
-            || ex.StatusCode == 429               // Rate limited
-            || ex.StatusCode == 408               // Request timeout
-            || ex.StatusCode == 0;                // Network error
+        return (int?)ex.StatusCode >= 500 && (int?)ex.StatusCode < 600  // Server errors
+            || ex.StatusCode == (HttpStatusCode)429                   // Rate limited
+            || ex.StatusCode == (HttpStatusCode)408                   // Request timeout
+            || (int?)ex.StatusCode == 0;                              // Network error
     }
 }
 

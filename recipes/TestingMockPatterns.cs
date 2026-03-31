@@ -36,7 +36,8 @@ public static class TestingMockPatterns
         return new TrixClient(new TrixClientOptions
         {
             ApiKey = "test-api-key",
-            BaseUrl = server.Url!
+            BaseUrl = server.Url!,
+            AllowInsecure = true
         });
     }
 
