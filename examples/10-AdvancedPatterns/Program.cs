@@ -182,11 +182,11 @@ await foreach (var mem in client.Memories.ListAllAsync(new ListMemoriesRequest
 {
     Tags = ["advanced"],
     Limit = 5
-})
-    .Take(10)) // Stop after 10 items
+}))
 {
     processedCount++;
     // Process each memory as it arrives
+    if (processedCount >= 10) break; // Stop after 10 items
 }
 Console.WriteLine($"  ✅ Processed {processedCount} memories with streaming pagination");
 
