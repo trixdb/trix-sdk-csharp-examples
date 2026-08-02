@@ -68,9 +68,8 @@ var links = new[]
 
 foreach (var (source, target, note) in links)
 {
-    await client.Relationships.CreateAsync(new CreateRelationshipRequest
+    await client.Relationships.CreateAsync(noteMemories[source].Id, new CreateRelationshipRequest
     {
-        SourceId = noteMemories[source].Id,
         TargetId = noteMemories[target].Id,
         RelationshipType = RelationshipTypes.RelatedTo,
         Metadata = new Dictionary<string, object> { ["relationship"] = note }

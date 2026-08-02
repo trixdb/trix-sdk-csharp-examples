@@ -59,9 +59,9 @@ var relationships = new[]
 
 foreach (var (source, target, type) in relationships)
 {
-    await client.Relationships.CreateAsync(new CreateRelationshipRequest
+    // Source memory is the URL path segment (ADR-145), passed as the first argument.
+    await client.Relationships.CreateAsync(nodes[source].Id, new CreateRelationshipRequest
     {
-        SourceId = nodes[source].Id,
         TargetId = nodes[target].Id,
         RelationshipType = type
     });

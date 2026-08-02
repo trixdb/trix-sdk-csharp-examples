@@ -49,10 +49,10 @@ foreach (var (key, content) in conceptData)
 // ============================================================================
 Console.WriteLine("\n🔗 Creating relationships...");
 
-// AI -> ML (parent-child)
-var rel1 = await client.Relationships.CreateAsync(new CreateRelationshipRequest
+// AI -> ML (parent-child). The source memory is the URL path segment
+// (ADR-145), so it's passed as the first argument, not in the request body.
+var rel1 = await client.Relationships.CreateAsync(concepts["ai"].Id, new CreateRelationshipRequest
 {
-    SourceId = concepts["ai"].Id,
     TargetId = concepts["ml"].Id,
     RelationshipType = RelationshipTypes.Contains,
     Metadata = new Dictionary<string, object> { ["note"] = "ML is subset of AI" }
@@ -60,27 +60,24 @@ var rel1 = await client.Relationships.CreateAsync(new CreateRelationshipRequest
 Console.WriteLine($"  ✅ AI -> ML: {rel1.Id}");
 
 // ML -> DL
-var rel2 = await client.Relationships.CreateAsync(new CreateRelationshipRequest
+var rel2 = await client.Relationships.CreateAsync(concepts["ml"].Id, new CreateRelationshipRequest
 {
-    SourceId = concepts["ml"].Id,
     TargetId = concepts["dl"].Id,
     RelationshipType = RelationshipTypes.Contains
 });
 Console.WriteLine($"  ✅ ML -> DL: {rel2.Id}");
 
 // DL -> NN (uses)
-var rel3 = await client.Relationships.CreateAsync(new CreateRelationshipRequest
+var rel3 = await client.Relationships.CreateAsync(concepts["dl"].Id, new CreateRelationshipRequest
 {
-    SourceId = concepts["dl"].Id,
     TargetId = concepts["nn"].Id,
     RelationshipType = RelationshipTypes.RelatedTo
 });
 Console.WriteLine($"  ✅ DL -> NN: {rel3.Id}");
 
 // NLP -> ML (uses)
-var rel4 = await client.Relationships.CreateAsync(new CreateRelationshipRequest
+var rel4 = await client.Relationships.CreateAsync(concepts["nlp"].Id, new CreateRelationshipRequest
 {
-    SourceId = concepts["nlp"].Id,
     TargetId = concepts["ml"].Id,
     RelationshipType = RelationshipTypes.RelatedTo
 });
@@ -96,7 +93,7 @@ Console.WriteLine($"  Relationship: {relationship.Id}");
 Console.WriteLine($"  Source: {relationship.SourceId}");
 Console.WriteLine($"  Target: {relationship.TargetId}");
 Console.WriteLine($"  Type: {relationship.RelationshipType}");
-Console.WriteLine($"  Strength: {relationship.Strength:F2}");
+Console.WriteLine($"  Weight: {relationship.Weight:F2}");
 
 // ============================================================================
 // 3. Get Incoming/Outgoing Relationships
@@ -126,13 +123,13 @@ Console.WriteLine("\n💪 Reinforcing relationship strength...");
 
 await client.Relationships.ReinforceAsync(rel1.Id);
 var reinforced = await client.Relationships.GetAsync(rel1.Id);
-Console.WriteLine($"  AI -> ML strength after reinforce: {reinforced.Strength:F2}");
+Console.WriteLine($"  AI -> ML weight after reinforce: {reinforced.Weight:F2}");
 
 Console.WriteLine("\n📉 Weakening relationship strength...");
 
 await client.Relationships.WeakenAsync(rel1.Id);
 var weakened = await client.Relationships.GetAsync(rel1.Id);
-Console.WriteLine($"  AI -> ML strength after weaken: {weakened.Strength:F2}");
+Console.WriteLine($"  AI -> ML weight after weaken: {weakened.Weight:F2}");
 
 // ============================================================================
 // Clean Up
