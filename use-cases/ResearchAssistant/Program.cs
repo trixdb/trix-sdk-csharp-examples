@@ -123,9 +123,8 @@ for (var i = 0; i < paperMemories.Count; i++)
 {
     for (var j = i + 1; j < paperMemories.Count; j++)
     {
-        await client.Relationships.CreateAsync(new CreateRelationshipRequest
+        await client.Relationships.CreateAsync(paperMemories[i].Id, new CreateRelationshipRequest
         {
-            SourceId = paperMemories[i].Id,
             TargetId = paperMemories[j].Id,
             RelationshipType = RelationshipTypes.RelatedTo,
             Metadata = new Dictionary<string, object> { ["reason"] = "Topic overlap" }
