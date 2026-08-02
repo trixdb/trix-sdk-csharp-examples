@@ -115,7 +115,7 @@ foreach (var (insight, tags) in insights)
     {
         Content = insight,
         Type = MemoryType.Text,
-        Tags = [userId, agentId, ..tags],
+        Tags = [userId, agentId, .. tags],
         Metadata = new Dictionary<string, object>
         {
             ["userId"] = userId,
