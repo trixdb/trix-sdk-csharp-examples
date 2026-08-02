@@ -66,7 +66,7 @@ foreach (var (title, content, tags) in papers)
         Content = $"# {title}\n\n{content}",
         Type = MemoryType.Markdown,
         SpaceId = project.Id,
-        Tags = ["paper", ..tags],
+        Tags = ["paper", .. tags],
         Metadata = new Dictionary<string, object>
         {
             ["title"] = title,

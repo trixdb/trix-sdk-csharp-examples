@@ -179,10 +179,10 @@ Console.WriteLine("\n📄 Efficient pagination with IAsyncEnumerable...");
 
 var processedCount = 0;
 await foreach (var mem in client.Memories.ListAllAsync(new ListMemoriesRequest
-    {
-        Tags = ["advanced"],
-        Limit = 5
-    })
+{
+    Tags = ["advanced"],
+    Limit = 5
+})
     .Take(10)) // Stop after 10 items
 {
     processedCount++;
