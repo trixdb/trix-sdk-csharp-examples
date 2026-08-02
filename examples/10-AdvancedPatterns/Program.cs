@@ -22,7 +22,7 @@ using var client = TrixClient.FromEnvironment();
 // ============================================================================
 Console.WriteLine("🚀 Concurrent memory creation (rate-limited)...");
 
-var semaphore = new SemaphoreSlim(5); // Max 5 concurrent requests
+using var semaphore = new SemaphoreSlim(5); // Max 5 concurrent requests
 var contents = Enumerable.Range(1, 20).Select(i => $"Concurrent memory #{i}").ToList();
 var createdIds = new ConcurrentBag<string>();
 
@@ -90,7 +90,7 @@ var allResults = new ConcurrentBag<Memory>();
 await Parallel.ForEachAsync(queries, new ParallelOptions { MaxDegreeOfParallelism = 4 },
     async (query, ct) =>
     {
-        var results = await client.Search.SearchAsync(query, new SearchRequest { Query = query, Limit = 3 });
+        var results = await client.Search.SearchAsync(query, new SearchRequest { Query = query, Limit = 3 }, ct);
         foreach (var result in results)
         {
             allResults.Add(result);
