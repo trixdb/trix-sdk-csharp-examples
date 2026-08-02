@@ -83,7 +83,9 @@ public class ErrorHandlingTests : TrixTestBase
     [Fact]
     public async Task RateLimitException_ContainsRetryAfter()
     {
-        // Arrange - SDK adds /v1/ prefix internally, so mock uses /v1/search
+        // Arrange - SDK adds /v1/ prefix internally, so mock uses /v1/search.
+        // The server advertises 120s, but the SDK clamps Retry-After to a 60s
+        // ceiling (HttpPipeline.MaxRetryAfterSeconds) to bound client-side backoff.
         StubRateLimit("/v1/search", retryAfterSeconds: 120);
 
         // Act
@@ -97,10 +99,10 @@ public class ErrorHandlingTests : TrixTestBase
             caughtException = ex;
         }
 
-        // Assert
+        // Assert - value is surfaced from the header, clamped to the 60s ceiling
         caughtException.Should().NotBeNull();
         caughtException!.RetryAfterSeconds.Should().NotBeNull();
-        caughtException.RetryAfterSeconds!.Value.Should().Be(120);
+        caughtException.RetryAfterSeconds!.Value.Should().Be(60);
     }
 
     [Fact]
