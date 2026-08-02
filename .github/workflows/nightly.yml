@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     
     # Only run on the main repository, not forks
-    if: github.repository == 'trix/trix-sdk-csharp-examples'
+    if: github.repository == 'trixdb/trix-sdk-csharp-examples'
 
     steps:
       - uses: actions/checkout@v4

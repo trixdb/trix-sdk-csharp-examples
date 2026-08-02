@@ -1,15 +1,15 @@
 # Trix SDK C# Examples
 
-A comprehensive collection of examples, use cases, and recipes for the [Trix SDK for .NET](https://github.com/trix/trix-sdk-csharp).
+A comprehensive collection of examples, use cases, and recipes for the [Trix SDK for .NET](https://github.com/trixdb/trix-sdk-csharp).
 
-[![CI](https://github.com/trix/trix-sdk-csharp-examples/actions/workflows/ci.yml/badge.svg)](https://github.com/trix/trix-sdk-csharp-examples/actions/workflows/ci.yml)
+[![CI](https://github.com/trixdb/trix-sdk-csharp-examples/actions/workflows/ci.yml/badge.svg)](https://github.com/trixdb/trix-sdk-csharp-examples/actions/workflows/ci.yml)
 [![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/)
 
 ## Quick Start
 
 ```bash
 # Clone the repository
-git clone https://github.com/trix/trix-sdk-csharp-examples.git
+git clone https://github.com/trixdb/trix-sdk-csharp-examples.git
 cd trix-sdk-csharp-examples
 
 # Configure your API key
