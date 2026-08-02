@@ -147,7 +147,7 @@ public static class ErrorHandlingRecipes
     {
         try
         {
-            var results = await client.Search.SearchAsync(query, new SearchRequest { Limit = 10 });
+            var results = await client.Search.SearchAsync(query, new SearchRequest { Query = query, Limit = 10 });
             return results.ToList();
         }
         catch (RateLimitException)

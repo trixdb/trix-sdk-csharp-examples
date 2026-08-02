@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Recipes are reusable library patterns (no entry point), so this compiles to
+    a class library. TargetFramework, the Trix SDK ProjectReference, and analyzers
+    are inherited from ../Directory.Build.props, consistent with the example projects.
+  -->
+  <ItemGroup>
+    <PackageReference Include="WireMock.Net" Version="1.5.51" />
+  </ItemGroup>
+</Project>
