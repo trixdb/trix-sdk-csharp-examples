@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 
 env:
-  DOTNET_VERSION: '8.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -15,17 +14,37 @@ jobs:
   smoke-tests:
     name: Nightly Smoke Tests
     runs-on: ubuntu-latest
-    
+
     # Only run on the main repository, not forks
     if: github.repository == 'trixdb/trix-sdk-csharp-examples'
 
+    defaults:
+      run:
+        working-directory: trix-sdk-csharp-examples
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out examples
+        uses: actions/checkout@v4
+        with:
+          # The Trix SDK is a sibling repo resolved via a ProjectReference to
+          # ../trix-sdk-csharp. Check this repo out next to it so it resolves.
+          path: trix-sdk-csharp-examples
+
+      - name: Check out the SDK
+        uses: actions/checkout@v4
+        with:
+          repository: trixdb/trix-sdk-csharp
+          path: trix-sdk-csharp
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          # net8 runs the net8.0 examples/tests natively; net10 is required to
+          # restore the SDK's multi-targeted net10.0 slice (a net8-only SDK
+          # rejects it with NETSDK1045).
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -58,13 +77,13 @@ jobs:
             const title = '❌ Nightly Smoke Tests Failed';
             const body = `
             The nightly smoke tests have failed.
-            
+
             **Workflow Run:** ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}
             **Date:** ${new Date().toISOString()}
-            
+
             Please investigate the failure.
             `;
-            
+
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -72,4 +91,3 @@ jobs:
               body: body,
               labels: ['bug', 'ci']
             });
-

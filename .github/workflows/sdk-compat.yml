@@ -11,7 +11,6 @@ on:
     types: [sdk-release]
 
 env:
-  DOTNET_VERSION: '8.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -20,19 +19,39 @@ jobs:
     name: Test SDK ${{ github.event.inputs.sdk_version || github.event.client_payload.version || 'latest' }}
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: trix-sdk-csharp-examples
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out examples
+        uses: actions/checkout@v4
+        with:
+          # The Trix SDK is a sibling repo resolved via a ProjectReference to
+          # ../trix-sdk-csharp. Check this repo out next to it so it resolves.
+          path: trix-sdk-csharp-examples
+
+      - name: Check out the SDK
+        uses: actions/checkout@v4
+        with:
+          repository: trixdb/trix-sdk-csharp
+          path: trix-sdk-csharp
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          # net8 runs the net8.0 examples/tests natively; net10 is required to
+          # restore the SDK's multi-targeted net10.0 slice (a net8-only SDK
+          # rejects it with NETSDK1045).
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Determine SDK version
         id: version
         run: |
           VERSION="${{ github.event.inputs.sdk_version || github.event.client_payload.version || 'latest' }}"
-          echo "SDK_VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "SDK_VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Testing against SDK version: $VERSION"
 
       - name: Update SDK version in Directory.Build.props
@@ -53,16 +72,17 @@ jobs:
       - name: Create compatibility report
         if: always()
         run: |
-          echo "# SDK Compatibility Report" > compatibility-report.md
-          echo "" >> compatibility-report.md
-          echo "**SDK Version:** ${{ steps.version.outputs.SDK_VERSION }}" >> compatibility-report.md
-          echo "**Date:** $(date -u)" >> compatibility-report.md
-          echo "**Status:** ${{ job.status }}" >> compatibility-report.md
+          {
+            echo "# SDK Compatibility Report"
+            echo ""
+            echo "**SDK Version:** ${{ steps.version.outputs.SDK_VERSION }}"
+            echo "**Date:** $(date -u)"
+            echo "**Status:** ${{ job.status }}"
+          } > compatibility-report.md
 
       - name: Upload compatibility report
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: compatibility-report
-          path: compatibility-report.md
-
+          path: trix-sdk-csharp-examples/compatibility-report.md
