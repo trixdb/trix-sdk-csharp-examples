@@ -77,7 +77,7 @@ public static class PaginationRecipes
         Func<Memory, Task> processor,
         int maxConcurrency = 10)
     {
-        var semaphore = new SemaphoreSlim(maxConcurrency);
+        using var semaphore = new SemaphoreSlim(maxConcurrency);
         var tasks = new List<Task>();
 
         await foreach (var memory in client.Memories.ListAllAsync(new ListMemoriesRequest { Limit = 100 }))
