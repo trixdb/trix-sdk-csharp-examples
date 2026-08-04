@@ -6,11 +6,28 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CS8618</NoWarn>
+    <!--
+      The SDK ProjectReference below multi-targets net8.0;net10.0, so CI must
+      provision the .NET 10 SDK to restore its net10.0 slice (a net8-only SDK
+      rejects it with NETSDK1045). When the .NET 10 SDK drives the build, its
+      built-in analyzers are newer than the pinned Microsoft.CodeAnalysis
+      .NetAnalyzers 8.0.0 package below; suppress that upgrade nag so it does
+      not become an error under the lint job's TreatWarningsAsErrors.
+    -->
+    <_SkipUpgradeNetAnalyzersNuGetWarning>true</_SkipUpgradeNetAnalyzersNuGetWarning>
   </PropertyGroup>
 
-  <!-- Reference local SDK project instead of NuGet package -->
+  <!--
+    Reference the local SDK project instead of the NuGet package.
+
+    These examples target net8.0; nearest-TFM resolution consumes the SDK's
+    net8.0 slice. UndefineProperties strips TreatWarningsAsErrors when building
+    the SDK, so the lint job's warnings-as-errors applies to these examples
+    only, not the SDK's own documentation/hiding warnings (CS1573/CS0109).
+  -->
   <ItemGroup>
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../trix-sdk-csharp/src/Trix/Trix.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../trix-sdk-csharp/src/Trix/Trix.csproj"
+                      UndefineProperties="TreatWarningsAsErrors" />
   </ItemGroup>
 
   <!-- Common package references for all projects -->

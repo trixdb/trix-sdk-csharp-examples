@@ -7,7 +7,6 @@ on:
     branches: [main]
 
 env:
-  DOTNET_VERSION: '8.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -15,14 +14,33 @@ jobs:
   build:
     name: Build & Test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trix-sdk-csharp-examples
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out examples
+        uses: actions/checkout@v4
+        with:
+          # The Trix SDK is a sibling repo resolved via a ProjectReference to
+          # ../trix-sdk-csharp. Check this repo out next to it so it resolves.
+          path: trix-sdk-csharp-examples
+
+      - name: Check out the SDK
+        uses: actions/checkout@v4
+        with:
+          repository: trixdb/trix-sdk-csharp
+          path: trix-sdk-csharp
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          # net8 runs the net8.0 examples/tests natively; net10 is required to
+          # restore the SDK's multi-targeted net10.0 slice (a net8-only SDK
+          # rejects it with NETSDK1045).
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -43,33 +61,68 @@ jobs:
   lint:
     name: Code Analysis
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trix-sdk-csharp-examples
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out examples
+        uses: actions/checkout@v4
+        with:
+          path: trix-sdk-csharp-examples
+
+      - name: Check out the SDK
+        uses: actions/checkout@v4
+        with:
+          repository: trixdb/trix-sdk-csharp
+          path: trix-sdk-csharp
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore dependencies
         run: dotnet restore
 
+      # TreatWarningsAsErrors is stripped from the SDK ProjectReference (see
+      # Directory.Build.props), so this gates the examples, not the SDK.
       - name: Run analyzers
         run: dotnet build --configuration Release /p:TreatWarningsAsErrors=true
 
   format-check:
     name: Format Check
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trix-sdk-csharp-examples
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out examples
+        uses: actions/checkout@v4
+        with:
+          path: trix-sdk-csharp-examples
+
+      - name: Check out the SDK
+        uses: actions/checkout@v4
+        with:
+          repository: trixdb/trix-sdk-csharp
+          path: trix-sdk-csharp
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # Exclude the sibling SDK checkout: this gate verifies the examples'
+      # formatting. dotnet format loads the referenced SDK projects into the
+      # workspace and would otherwise fail on the SDK repo's own sources.
       - name: Check formatting
-        run: dotnet format --verify-no-changes --verbosity diagnostic
-
+        run: dotnet format --no-restore --verify-no-changes --exclude ../trix-sdk-csharp --verbosity diagnostic
