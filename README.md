@@ -36,7 +36,10 @@ dotnet run
 | [08-Clustering](examples/08-Clustering) | Automatic memory grouping |
 | [09-Webhooks](examples/09-Webhooks) | Real-time event notifications |
 | [10-AdvancedPatterns](examples/10-AdvancedPatterns) | Production patterns and best practices |
-| [11-PipelinePresets](examples/11-PipelinePresets) | Named retrieval/generation preset bundles and 3-tier resolution |
+| [11-PipelinePresets](examples/11-PipelinePresets) | 3-tier pipeline preset resolver (caller > space > account) |
+| [13-FilesAndMedia](examples/13-FilesAndMedia) | Image & audio multipart upload and binary download |
+| [14-IdempotencyAndHeaders](examples/14-IdempotencyAndHeaders) | Custom headers, a custom HTTP handler, and idempotency keys |
+| [15-RequestIdsAndErrors](examples/15-RequestIdsAndErrors) | Typed exception hierarchy and surfacing `RequestId` |
 
 ## Use Cases
 
